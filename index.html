@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plataforma de Trazabilidad del Reciclaje - MVP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-soft: #111827;
+      --card: #020617;
+      --accent: #22c55e;
+      --accent-soft: #bbf7d0;
+      --accent-strong: #16a34a;
+      --border: #1f2937;
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at top left, #064e3b 0, #020617 40%, #020617 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      width: 100%;
+      min-height: 100vh;
+      backdrop-filter: blur(16px);
+      background: linear-gradient(135deg, rgba(15,23,42,0.96), rgba(15,23,42,0.98));
+    }
+    aside {
+      border-right: 1px solid var(--border);
+      padding: 20px 18px;
+      background: radial-gradient(circle at top, rgba(34,197,94,0.16), transparent 55%);
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .logo-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: conic-gradient(from 210deg, #22c55e, #22c55e, #0ea5e9, #22c55e);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #0f172a;
+      font-weight: 800;
+      box-shadow: 0 0 0 2px rgba(15,23,42,0.9);
+    }
+    .logo-text h1 {
+      font-size: 14px;
+      margin: 0;
+      font-weight: 600;
+    }
+    .logo-text span {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    nav {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .nav-label {
+      margin: 14px 4px 6px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+    .nav-item {
+      border-radius: 999px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .nav-item span.icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      background: rgba(15,23,42,0.8);
+      border: 1px solid rgba(148,163,184,0.35);
+    }
+    .nav-item.active {
+      background: rgba(34,197,94,0.10);
+      color: #f9fafb;
+      border-color: rgba(34,197,94,0.4);
+    }
+    .nav-item.active span.icon {
+      background: var(--accent);
+      border-color: transparent;
+      color: #022c22;
+    }
+    .sidebar-footer {
+      margin-top: 40px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: radial-gradient(circle at top left, rgba(34,197,94,0.12), transparent 60%);
+      border: 1px solid rgba(148,163,184,0.3);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .sidebar-footer strong {
+      color: #e5e7eb;
+      font-size: 12px;
+    }
+
+    main {
+      padding: 22px 26px 26px;
+      overflow-y: auto;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .top-bar h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+    }
+    .top-bar span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.5);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: radial-gradient(circle at top, rgba(15,118,110,0.35), transparent 65%);
+      border-radius: 18px;
+      padding: 18px 18px 16px;
+      border: 1px solid rgba(148,163,184,0.35);
+      box-shadow: 0 18px 45px rgba(15,23,42,0.75);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .card-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .tag {
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: rgba(15,23,42,0.8);
+      border: 1px solid rgba(148,163,184,0.45);
+      color: var(--text-muted);
+    }
+    .btn {
+      border-radius: 999px;
+      border: none;
+      padding: 9px 14px;
+      font-size: 13px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      color: #022c22;
+      cursor: pointer;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(21,128,61,0.55);
+    }
+    .btn.outline {
+      background: transparent;
+      color: var(--text-main);
+      border: 1px solid rgba(148,163,184,0.7);
+      box-shadow: none;
+    }
+    .btn-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+
+    .field-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .field-input, select, textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(55,65,81,0.9);
+      background: rgba(15,23,42,0.9);
+      color: var(--text-main);
+      font-size: 13px;
+      outline: none;
+    }
+    textarea {
+      min-height: 80px;
+      border-radius: 14px;
+      resize: vertical;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 12px;
+    }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(31,41,55,0.8);
+    }
+    th {
+      text-align: left;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+    tr:hover td {
+      background: rgba(15,23,42,0.7);
+    }
+
+    .kpi-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .kpi {
+      flex: 1 1 130px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(15,23,42,0.85);
+      border: 1px solid rgba(148,163,184,0.4);
+      font-size: 12px;
+    }
+    .kpi span {
+      display: block;
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+    .kpi strong { font-size: 16px; }
+
+    .chart-placeholder {
+      margin-top: 8px;
+      border-radius: 14px;
+      border: 1px dashed rgba(55,65,81,0.85);
+      height: 190px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      background: radial-gradient(circle at top left, rgba(34,197,94,0.09), rgba(15,23,42,0.9));
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: rgba(22,163,74,0.12);
+      color: var(--accent-soft);
+      border: 1px solid rgba(34,197,94,0.5);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #22c55e;
+    }
+
+    .pill-tabs {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(55,65,81,0.9);
+      gap: 3px;
+      margin-top: 6px;
+    }
+    .pill-tab {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+    .pill-tab.active {
+      background: rgba(34,197,94,0.15);
+      color: #e5e7eb;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    @media (max-width: 800px) {
+      .layout { grid-template-columns: 1fr; }
+      aside { display:none; }
+      main { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside>
+      <div class="logo">
+        <div class="logo-mark">R</div>
+        <div class="logo-text">
+          <h1>Reciclaje Ibagué · MVP</h1>
+          <span>Trazabilidad empresarial de material reciclable</span>
+        </div>
+      </div>
+
+      <nav>
+        <div class="nav-label">Navegación</div>
+        <div class="nav-item active" data-view="login">
+          <span class="icon">🔐</span> Login y acceso
+        </div>
+        <div class="nav-item" data-view="empresa">
+          <span class="icon">🏢</span> Panel empresa (NIT)
+        </div>
+        <div class="nav-item" data-view="operador">
+          <span class="icon">📤</span> Panel operador
+        </div>
+        <div class="nav-item" data-view="reportes">
+          <span class="icon">📊</span> Reportes e indicadores
+        </div>
+        <div class="nav-item" data-view="admin">
+          <span class="icon">⚙️</span> Administración y seguridad
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <strong>Simulación funcional</strong>
+        <div>Prototipo navegable sin conexión real a base de datos, usado para evidenciar diseño, flujo y funcionalidades básicas definidas en Jira.</div>
+      </div>
+    </aside>
+
+    <main>
+      <div class="top-bar">
+        <div>
+          <h2 id="view-title">Login y acceso</h2>
+          <span id="view-sub">Simulación de autenticación con roles Empresa, Operador y Administrador.</span>
+        </div>
+        <div class="pill">Versión prototipo · Solo interfaz (Front-end)</div>
+      </div>
+
+      <!-- LOGIN VIEW -->
+      <section id="view-login" class="view active">
+        <div class="grid">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Inicio de sesión</div>
+                <div class="card-sub">HU14 · Login con roles · HU15 · Recuperación de contraseña</div>
+              </div>
+              <span class="tag">Módulo autenticación</span>
+            </div>
+
+            <label class="field-label">Rol</label>
+            <div class="pill-tabs">
+              <div class="pill-tab active">Empresa</div>
+              <div class="pill-tab">Operador</div>
+              <div class="pill-tab">Administrador</div>
+            </div>
+
+            <div style="margin-top:14px;"></div>
+            <label class="field-label">Correo electrónico</label>
+            <input class="field-input" type="email" placeholder="usuario@empresa.com" />
+
+            <label class="field-label">Contraseña</label>
+            <input class="field-input" type="password" placeholder="••••••••" />
+
+            <div class="btn-row">
+              <button class="btn">Ingresar al sistema</button>
+              <button class="btn outline">Olvidé mi contraseña</button>
+            </div>
+
+            <p style="margin-top:10px; font-size:11px; color:var(--text-muted);">
+              Al hacer clic en <strong>Ingresar</strong> se simula el acceso al panel correspondiente según el rol seleccionado.
+            </p>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Resumen de seguridad</div>
+              <span class="badge"><span class="status-dot"></span> Simulación estable</span>
+            </div>
+            <p class="card-sub">
+              Este módulo responde a las historias de usuario de autenticación, recuperación de contraseña y expiración de sesión.
+              En el prototipo se representa el flujo visual sin lógica de servidor.
+            </p>
+
+            <div class="kpi-row">
+              <div class="kpi">
+                <span>Perfiles configurados</span>
+                <strong>3</strong>
+              </div>
+              <div class="kpi">
+                <span>Accesos simulados</span>
+                <strong>145</strong>
+              </div>
+              <div class="kpi">
+                <span>Sesiones activas</span>
+                <strong>5</strong>
+              </div>
+            </div>
+
+            <div class="chart-placeholder" style="margin-top:14px;">
+              Mapa de sesiones simuladas · Tiempo de actividad por rol
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- EMPRESA VIEW -->
+      <section id="view-empresa" class="view">
+        <div class="grid">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Consulta de entregas por NIT</div>
+                <div class="card-sub">HU1 · HU2 · HU4 · HU3</div>
+              </div>
+              <span class="tag">Vista empresa</span>
+            </div>
+
+            <label class="field-label">NIT de la empresa</label>
+            <input class="field-input" type="text" placeholder="900123456-7" />
+
+            <div class="grid">
+              <div>
+                <label class="field-label">Fecha inicial</label>
+                <input class="field-input" type="date" />
+              </div>
+              <div>
+                <label class="field-label">Fecha final</label>
+                <input class="field-input" type="date" />
+              </div>
+              <div>
+                <label class="field-label">Material</label>
+                <select class="field-input">
+                  <option value="">Todos</option>
+                  <option>Plástico</option>
+                  <option>Cartón</option>
+                  <option>Vidrio</option>
+                  <option>Orgánico</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn">Aplicar filtros</button>
+              <button class="btn outline">Limpiar</button>
+            </div>
+
+            <div class="kpi-row">
+              <div class="kpi">
+                <span>Puntos acumulados</span>
+                <strong>1.320</strong>
+              </div>
+              <div class="kpi">
+                <span>Entregas registradas</span>
+                <strong>48</strong>
+              </div>
+              <div class="kpi">
+                <span>Última entrega</span>
+                <strong>12 · nov · 2026</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Historial de entregas</div>
+              <span class="tag">Listado paginado</span>
+            </div>
+
+            <table>
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Material</th>
+                  <th>Peso (kg)</th>
+                  <th>Puntos</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>12/11/2026</td>
+                  <td>Plástico</td>
+                  <td>24</td>
+                  <td>60</td>
+                </tr>
+                <tr>
+                  <td>04/11/2026</td>
+                  <td>Cartón</td>
+                  <td>18</td>
+                  <td>45</td>
+                </tr>
+                <tr>
+                  <td>27/10/2026</td>
+                  <td>Vidrio</td>
+                  <td>10</td>
+                  <td>25</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <p style="font-size:11px; color:var(--text-muted); margin-top:6px;">*La paginación se simula mediante navegación visual, sin conexión real a base de datos.</p>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:18px;">
+          <div class="card-header">
+            <div class="card-title">Gráfico histórico e indicador ecológico</div>
+            <span class="badge"><span class="status-dot"></span> HU3 · HU13</span>
+          </div>
+          <div class="grid">
+            <div>
+              <div class="chart-placeholder">Gráfico de barras · Puntos por mes</div>
+            </div>
+            <div>
+              <div class="chart-placeholder">Indicador ecológico · Ahorro de CO₂ (kg)</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- OPERADOR VIEW -->
+      <section id="view-operador" class="view">
+        <div class="grid">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Carga semanal de reportes</div>
+                <div class="card-sub">HU5 · HU7 · HU6</div>
+              </div>
+              <span class="tag">Panel operador</span>
+            </div>
+
+            <p class="card-sub">El operador municipal carga archivos Excel/CSV con las entregas consolidadas de la semana.</p>
+
+            <label class="field-label">Seleccionar archivo Excel/CSV</label>
+            <input type="file" class="field-input" />
+
+            <div class="btn-row">
+              <button class="btn">Validar archivo</button>
+              <button class="btn outline">Subir y guardar</button>
+            </div>
+
+            <div class="chart-placeholder" style="height:130px; margin-top:14px; align-items:flex-start; padding:10px;">
+              <div>
+                <strong style="font-size:12px;">Resultado de validaciones (simulado)</strong>
+                <ul style="margin-top:6px; padding-left:18px; font-size:11px; color:var(--text-muted);">
+                  <li>✔ Estructura correcta (columnas: NIT, material, peso, fecha)</li>
+                  <li>✔ 48 registros nuevos detectados</li>
+                  <li>⚠ 2 posibles duplicados encontrados</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Vista previa de registros</div>
+              <span class="tag">HU8 · HU9</span>
+            </div>
+
+            <table>
+              <thead>
+                <tr>
+                  <th>NIT</th>
+                  <th>Material</th>
+                  <th>Peso</th>
+                  <th>Fecha</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>900123456</td>
+                  <td>Plástico</td>
+                  <td>35</td>
+                  <td>10/11/2026</td>
+                  <td>✏️ Editar · 🗑 Eliminar</td>
+                </tr>
+                <tr>
+                  <td>900789012</td>
+                  <td>Cartón</td>
+                  <td>20</td>
+                  <td>10/11/2026</td>
+                  <td>✏️ Editar · 🗑 Eliminar</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <p style="font-size:11px; color:var(--text-muted); margin-top:6px;">
+              En el prototipo se simulan las opciones de edición y eliminación como parte de la gestión de calidad de datos.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- REPORTES VIEW -->
+      <section id="view-reportes" class="view">
+        <div class="grid">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Reportes descargables</div>
+                <div class="card-sub">HU10 · HU11 · HU12</div>
+              </div>
+              <span class="tag">Panel de reportes</span>
+            </div>
+
+            <div class="grid">
+              <div>
+                <div class="card" style="margin:0; background:rgba(15,23,42,0.9);">
+                  <div class="card-title" style="font-size:13px;">Reporte mensual en PDF</div>
+                  <p class="card-sub">Consolidado por empresa, punto de entrega y material.</p>
+                  <button class="btn">Generar PDF</button>
+                </div>
+              </div>
+              <div>
+                <div class="card" style="margin:0; background:rgba(15,23,42,0.9);">
+                  <div class="card-title" style="font-size:13px;">Reporte consolidado en Excel</div>
+                  <p class="card-sub">Descarga para análisis avanzado en hojas de cálculo.</p>
+                  <button class="btn">Exportar a Excel</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top:14px; background:rgba(15,23,42,0.9);">
+              <div class="card-title" style="font-size:13px;">Constancia de reciclaje</div>
+              <p class="card-sub">Generación de constancia descargable para empresas que certifica el volumen reciclado en un periodo.</p>
+              <div class="btn-row">
+                <button class="btn">Generar constancia</button>
+                <button class="btn outline">Ver ejemplo</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Indicadores globales</div>
+              <span class="badge"><span class="status-dot"></span> Dashboard ambiental</span>
+            </div>
+
+            <div class="kpi-row">
+              <div class="kpi">
+                <span>Empresas activas</span>
+                <strong>37</strong>
+              </div>
+              <div class="kpi">
+                <span>Kg reciclados (año)</span>
+                <strong>18.240</strong>
+              </div>
+              <div class="kpi">
+                <span>Reducción CO₂ (t)</span>
+                <strong>12.4</strong>
+              </div>
+            </div>
+
+            <div class="chart-placeholder" style="margin-top:16px;">
+              Gráfico comparativo · Empresas con mayor aporte al programa
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN VIEW -->
+      <section id="view-admin" class="view">
+        <div class="grid">
+          <!-- Card 1: Gestión de usuarios y roles -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Gestión de usuarios y roles</div>
+                <div class="card-sub">HU16 · HU17 · HU18 · Administración de accesos</div>
+              </div>
+              <span class="tag">Panel administrador</span>
+            </div>
+
+            <p class="card-sub">
+              Desde esta vista el administrador puede asignar roles, controlar accesos y hacer seguimiento básico a la actividad de cada cuenta.
+            </p>
+
+            <table>
+              <thead>
+                <tr>
+                  <th>Usuario</th>
+                  <th>Rol</th>
+                  <th>Estado</th>
+                  <th>Último acceso</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>operador@ibague.gov.co</td>
+                  <td>Operador</td>
+                  <td>Activo</td>
+                  <td>12/11/2026 · 09:14</td>
+                  <td>Cambiar rol · Desactivar</td>
+                </tr>
+                <tr>
+                  <td>admin@sistema.com</td>
+                  <td>Administrador</td>
+                  <td>Activo</td>
+                  <td>11/11/2026 · 17:02</td>
+                  <td>Ver logs</td>
+                </tr>
+                <tr>
+                  <td>empresa.demo@correo.com</td>
+                  <td>Empresa</td>
+                  <td>Inactivo</td>
+                  <td>03/11/2026 · 10:30</td>
+                  <td>Reactivar</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div style="margin-top:14px;" class="grid">
+              <div>
+                <label class="field-label">Correo electrónico</label>
+                <input class="field-input" type="email" placeholder="nuevo.usuario@ejemplo.com" />
+              </div>
+              <div>
+                <label class="field-label">Rol a asignar</label>
+                <select class="field-input">
+                  <option>Empresa</option>
+                  <option>Operador</option>
+                  <option>Administrador</option>
+                </select>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn">Crear / actualizar usuario</button>
+              <button class="btn outline">Restablecer contraseña</button>
+            </div>
+
+            <p style="font-size:11px; color:var(--text-muted); margin-top:6px;">
+              Esta sección simula las acciones principales del administrador sobre los usuarios, alineadas con las historias de seguridad definidas en Jira.
+            </p>
+          </div>
+
+          <!-- Card 2: Operación, respaldos y logs -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Operación, respaldos y monitoreo</div>
+              <span class="badge"><span class="status-dot"></span> HU20 · HU22 · HU23</span>
+            </div>
+
+            <div class="kpi-row">
+              <div class="kpi">
+                <span>Próximo respaldo automático</span>
+                <strong>Hoy · 02:00 a.m.</strong>
+              </div>
+              <div class="kpi">
+                <span>Último respaldo exitoso</span>
+                <strong>11/11/2026</strong>
+              </div>
+              <div class="kpi">
+                <span>Eventos registrados (7 días)</span>
+                <strong>482</strong>
+              </div>
+            </div>
+
+            <h4 style="margin-top:14px; font-size:13px;">Resumen de logs recientes</h4>
+            <table>
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Tipo</th>
+                  <th>Detalle</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>12/11/2026 · 09:14</td>
+                  <td>Acceso</td>
+                  <td>Inicio de sesión exitoso · operador@ibague.gov.co</td>
+                </tr>
+                <tr>
+                  <td>12/11/2026 · 08:47</td>
+                  <td>Carga</td>
+                  <td>Archivo semanal cargado · 48 registros procesados</td>
+                </tr>
+                <tr>
+                  <td>11/11/2026 · 23:59</td>
+                  <td>Respaldo</td>
+                  <td>Respaldo automático completado sin errores</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="chart-placeholder" style="margin-top:12px;">
+              Gráfico de barras · Errores vs accesos vs respaldos (simulado)
+            </div>
+
+            <p style="font-size:11px; color:var(--text-muted); margin-top:6px;">
+              Aunque la lógica de base de datos no está implementada, esta vista permite demostrar cómo se monitorearía la salud del sistema y la trazabilidad técnica del proyecto.
+            </p>
+
+            <div class="btn-row" style="margin-top:8px;">
+              <button class="btn outline">Descargar log completo</button>
+              <button class="btn outline">Programar nuevo respaldo</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const viewTitle = document.getElementById('view-title');
+    const viewSub = document.getElementById('view-sub');
+
+    const viewMeta = {
+      login: {
+        title: 'Login y acceso',
+        sub: 'Simulación del módulo de autenticación, recuperación de contraseña y control de sesiones.'
+      },
+      empresa: {
+        title: 'Panel empresa – Consulta por NIT',
+        sub: 'Vista donde la empresa consulta su historial de reciclaje, puntos acumulados y gráfico histórico.'
+      },
+      operador: {
+        title: 'Panel operador – Carga y validación de datos',
+        sub: 'Módulo para cargar archivos Excel/CSV, ejecutar validaciones y gestionar registros.'
+      },
+      reportes: {
+        title: 'Reportes, constancias e indicadores',
+        sub: 'Generación simulada de reportes PDF/Excel e indicadores ambientales globales.'
+      },
+      admin: {
+        title: 'Administración, roles y operaciones técnicas',
+        sub: 'Gestión de usuarios, roles, respaldos automáticos y logs del sistema.'
+      }
+    };
+
+    const navItems = document.querySelectorAll('.nav-item');
+    const views = document.querySelectorAll('.view');
+
+    navItems.forEach(item => {
+      item.addEventListener('click', () => {
+        const view = item.getAttribute('data-view');
+
+        navItems.forEach(n => n.classList.remove('active'));
+        item.classList.add('active');
+
+        views.forEach(v => v.classList.remove('active'));
+        document.getElementById(`view-${view}`).classList.add('active');
+
+        viewTitle.textContent = viewMeta[view].title;
+        viewSub.textContent = viewMeta[view].sub;
+      });
+    });
+  </script>
+</body>
+</html>
